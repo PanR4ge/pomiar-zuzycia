@@ -1,207 +1,177 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Block Pop – puzzle game</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EKO DOM 2.0</title>
 <style>
-:root{--b:min(92vw,440px,46vh);--p:calc(var(--b)/8)}
-@supports(height:1dvh){:root{--b:min(92vw,440px,46dvh)}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#130f2b;color:#fff;font-family:'Fredoka',system-ui,sans-serif}
-body::before{content:"";position:fixed;inset:-20%;background:
- radial-gradient(circle at 20% 25%,#ff4d6d55,transparent 40%),
- radial-gradient(circle at 80% 30%,#4d7cff66,transparent 42%),
- radial-gradient(circle at 50% 85%,#b25cff55,transparent 45%),
- radial-gradient(circle at 85% 90%,#3dd9eb33,transparent 35%);
- animation:drift 18s ease-in-out infinite alternate;z-index:-1;will-change:transform}
-@keyframes drift{to{transform:translate(3%,-2%)}}
-#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:12px}
-.top{width:calc(var(--b) + 16px);display:flex;align-items:flex-end;justify-content:space-between}
-.lbl{font-size:14px;opacity:.7}
-#sc{font-size:54px;font-weight:700;line-height:1;display:inline-block;background:linear-gradient(180deg,#fff,#ffd93d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0004)}
-#sc.bump{animation:bump .35s}
-@keyframes bump{40%{transform:scale(1.25)}}
-.best{text-align:right;font-size:22px;font-weight:600}
-.btn{font:inherit;font-weight:600;border:0;color:#fff;cursor:pointer;border-radius:14px;padding:10px 18px;background:linear-gradient(145deg,#b25cff,#4d7cff);box-shadow:0 5px 0 #2b2a8f,0 10px 20px #0005;transition:transform .1s}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #2b2a8f}
-.bw{padding:8px;border-radius:24px;background:#ffffff0d;border:1px solid #ffffff1f;box-shadow:0 20px 60px #0007,inset 0 0 30px #ffffff0a}
-.bw.shake{animation:shake .45s}
-@keyframes shake{20%{transform:translate(-6px,3px) rotate(-.6deg)}40%{transform:translate(6px,-3px) rotate(.6deg)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
-#board{position:relative;width:var(--b);height:var(--b);display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
-.cell{position:relative}
-.cell::before{content:"";position:absolute;inset:2px;border-radius:26%;background:#ffffff0f}
-.c0{--a:#ff9aa9;--d:#ff3d63}.c1{--a:#ffc87a;--d:#ff8a1f}.c2{--a:#fff08a;--d:#ffc61a}.c3{--a:#9af5ae;--d:#23c95a}
-.c4{--a:#8aeeff;--d:#13b5d6}.c5{--a:#8fb0ff;--d:#3558ff}.c6{--a:#dcaaff;--d:#9b3cff}
-.f::before,.g::before{background:linear-gradient(145deg,var(--a),var(--d));box-shadow:inset 0 -4px 0 #0003,inset 0 3px 0 #fff6,0 2px 6px #0004}
-.g::before{opacity:.45;box-shadow:none}
-.will::before{animation:will .5s infinite alternate;box-shadow:0 0 12px 2px #fff,inset 0 3px 0 #fff8}
-.g.will::before{opacity:1}
-@keyframes will{to{transform:scale(.9)}}
-.pop::before{animation:pop .4s cubic-bezier(.3,1.8,.5,1)}
-@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.2)}}
-.clr::before{animation:clr .55s ease-in forwards;animation-delay:var(--dl,0s)}
-@keyframes clr{0%{transform:scale(1)}30%{transform:scale(1.3)}100%{transform:scale(0) rotate(200deg);opacity:0}}
-.tray{width:calc(var(--b) + 16px);display:flex;justify-content:space-around}
-.slot{width:calc(var(--b)/3);height:calc(var(--b)*.3);display:grid;place-items:center;touch-action:none;cursor:grab}
-.pc{position:relative}
-.pc .cell{position:absolute}
-.pc.in{animation:in .5s cubic-bezier(.3,1.6,.5,1) backwards}
-.slot:nth-child(2) .pc.in{animation-delay:.08s}.slot:nth-child(3) .pc.in{animation-delay:.16s}
-@keyframes in{from{transform:translateY(60px) scale(.3);opacity:0}}
-.float{position:fixed;left:0;top:0;z-index:20;pointer-events:none;will-change:transform;animation:lift .15s}
-@keyframes lift{from{opacity:.6}}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
-.txt{position:fixed;z-index:40;pointer-events:none;font-weight:700;text-align:center;font-size:34px;text-shadow:0 4px 0 #0006,0 0 20px #ffd93d;animation:txt 1.1s ease-out forwards;transform:translate(-50%,-50%)}
-.txt small{display:block;font-size:22px;color:#ffd93d}
-@keyframes txt{0%{transform:translate(-50%,-30%) scale(.3);opacity:0}25%{transform:translate(-50%,-60%) scale(1.15);opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
-#over{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0a0620cc;backdrop-filter:blur(6px)}
-#over.on{display:grid;animation:fade .4s}
-@keyframes fade{from{opacity:0}}
-.card{text-align:center;padding:30px 40px;border-radius:28px;background:linear-gradient(160deg,#2b2160,#1a1440);border:1px solid #ffffff30;box-shadow:0 30px 80px #000a;animation:card .6s cubic-bezier(.3,1.5,.5,1)}
-@keyframes card{from{transform:scale(.5) rotate(-6deg);opacity:0}}
-.card h2{margin:0 0 6px;font-size:34px}.card .big{font-size:64px;font-weight:700;color:#ffd93d;line-height:1.1}
-.card p{margin:4px 0 20px;opacity:.85}
-#sc{display:block}
-.cb{margin-top:6px;display:inline-block;font-size:20px;font-weight:700;padding:2px 14px;border-radius:999px;background:linear-gradient(90deg,#ff4d6d,#ff9a2e);box-shadow:0 3px 0 #8f1f3a,0 0 18px #ff4d6d99;opacity:0;transform:scale(.5);transition:opacity .25s,transform .25s}
-.cb.on{opacity:1;transform:scale(1);animation:cbp .5s cubic-bezier(.3,1.8,.5,1)}
-@keyframes cbp{from{transform:scale(.4) rotate(-8deg)}60%{transform:scale(1.25)}}
-#start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2b2160,#130f2b 70%);transition:opacity .5s,transform .5s;overflow:hidden}
-#start.off{opacity:0;transform:scale(1.15);pointer-events:none;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s}
-#start.off *{animation:none!important}
-.sbox{position:relative;text-align:center;padding:20px}
-#ttl{margin:0 0 14px;font-size:clamp(56px,16vw,104px);line-height:.95;font-weight:700;text-shadow:0 6px 0 #0006}
-#ttl span{display:inline-block;animation:bn 1.4s ease-in-out infinite}
-@keyframes bn{50%{transform:translateY(-14px) rotate(-4deg)}}
-.sbox p{margin:0 0 28px;font-size:18px;line-height:1.5;opacity:.85}
-.btn.big{font-size:30px;padding:14px 64px;border-radius:22px;animation:pl 1.2s ease-in-out infinite}
-@keyframes pl{50%{transform:scale(1.08)}}
-.fb{position:absolute;bottom:-80px;border-radius:22%;opacity:.55;animation:rise linear infinite;background:linear-gradient(145deg,var(--a),var(--d));box-shadow:inset 0 -5px 0 #0003,inset 0 4px 0 #fff5}
-@keyframes rise{to{transform:translateY(-120vh) rotate(300deg)}}
-.fxc{position:absolute;pointer-events:none;z-index:2}
-@media(prefers-reduced-motion:reduce){body::before{animation:none}}
-</style>
-</head>
-<body>
-<div id="app">
-  <div class="top">
-    <div><div class="lbl">Score</div><div id="sc">0</div><div class="cb" id="cb">Combo ×2</div></div>
-    <button class="btn" id="re" aria-label="New game">New game</button>
-    <div class="best"><div class="lbl">Best</div><div id="bs">0</div></div>
-  </div>
-  <div class="bw" id="bw"><div id="board"></div></div>
-  <div class="tray"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+:root{color-scheme:dark;--bg:#0b1220;--p:#142137;--line:#2a3b55;--txt:#edf4fc;--muted:#9aabc1;--green:#56c5a5;--blue:#6ca9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1220,#122039);color:var(--txt);font:15px system-ui,Arial}header,.wrap{max-width:1180px;margin:auto;padding:22px}h1{font-size:clamp(27px,4vw,38px);margin:8px 0}h2{font-size:18px;margin:0 0 14px}p,.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 16px}.card,.panel{background:var(--p);border:1px solid var(--line);border-radius:15px;padding:17px}.k{font-size:12px;color:var(--muted)}.v{font-size:28px;font-weight:750;margin:4px 0}.layout{display:grid;grid-template-columns:minmax(290px,.85fr) minmax(0,1.5fr);gap:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #354a68;background:#0d1728;color:var(--txt);font:inherit}textarea{min-height:70px}button{border:0;border-radius:8px;padding:10px 13px;background:var(--green);color:#082019;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}button.alt{background:#2b405e;color:var(--txt)}button.del{background:#57303b;color:#ffe0e4}.tabs{margin:8px 0}.tabs button{background:#293b55;color:var(--muted)}.tabs button.active{background:#205348;color:#c7ffed}.chart{height:300px}.tabs{display:flex;flex-wrap:wrap}.tablewrap{max-height:380px}th{position:sticky;top:0;background:var(--p)}.chart canvas{width:100%;height:100%}.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px}.charthead select{max-width:160px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--muted)}.note{font-size:12px;color:var(--muted)}.status{color:var(--green);font-size:12px;min-height:18px}@media(max-width:850px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){header,.wrap{padding:16px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.v{font-size:23px}}
+.warn{background:#4a3a1c;border:1px solid #b88a2e;color:#ffe3a8;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px}body{background:radial-gradient(900px 520px at 88% -10%,rgba(86,197,165,.16),transparent 60%),radial-gradient(760px 520px at -5% 25%,rgba(108,169,255,.13),transparent 60%),#0b1220;background-attachment:fixed;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1{background:linear-gradient(90deg,#edf4fc,#9fe6d0 75%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.02em}
+header{animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards}
+.card,.panel{background:linear-gradient(180deg,rgba(24,38,62,.92),rgba(17,29,49,.92));box-shadow:0 12px 32px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)}
+.card{position:relative;overflow:hidden;transition:transform .25s,border-color .25s;animation:rise .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac,#56c5a5);box-shadow:0 0 14px var(--ac,#56c5a5)}
+.card:hover{transform:translateY(-2px);border-color:#3b5276}
+.card:nth-child(1){--ac:#6ca9ff}.card:nth-child(2){--ac:#56c5a5}.card:nth-child(3){--ac:#8fd5ff}.card:nth-child(4){--ac:#f4b65f}.card:nth-child(5){--ac:#56c5a5}.card:nth-child(6){--ac:#f08aa0}
+.v{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.panel{animation:rise .8s .3s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+button{transition:transform .15s,filter .15s,background .2s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #8fd5ff;outline-offset:2px}
+input,textarea,select{transition:border-color .2s,box-shadow .2s}input:focus,textarea:focus,select:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(86,197,165,.18)}
+.tabs button{border-radius:999px;padding:8px 14px;font-size:13px}.tabs button.active{box-shadow:inset 0 0 0 1px rgba(86,197,165,.55),0 0 18px -4px rgba(86,197,165,.6)}
+.chart{height:340px;position:relative}.chart canvas{display:block;touch-action:pan-y;cursor:crosshair}
+.tip{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .12s;background:rgba(8,14,26,.94);border:1px solid #3b5276;border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.55;white-space:nowrap;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.tip b{font-weight:650}.tip .tn{color:var(--muted);max-width:220px;white-space:normal}
+tbody tr{transition:background .15s}tbody tr:hover{background:rgba(108,169,255,.07)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.prog{height:4px;border-radius:4px;background:#1c2c45;overflow:hidden;margin-bottom:4px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#56c5a5,#6ca9ff);box-shadow:0 0 10px #56c5a5;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.fgroup{margin:16px 0 8px;font-size:12px;font-weight:650;color:#b4c2d4;display:flex;align-items:center;gap:8px}.fgroup::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g)}.fgroup::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.num{position:relative;display:flex;align-items:center}.num input{padding-right:62px}.st{position:absolute;right:4px;display:flex;gap:3px}.st button{margin:0;width:26px;height:26px;padding:0;border-radius:7px;background:#243753;color:var(--txt);font-size:15px;line-height:1}.st button:hover{background:#31507a}
+.field.bad input{border-color:#ff7a8a;box-shadow:0 0 0 3px rgba(255,122,138,.15);animation:shake .4s}.field.good input{border-color:rgba(86,197,165,.7)}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.hint{font-size:11px;color:var(--muted);min-height:17px}.hint b{color:var(--txt)}.err{color:#ff9aa6}
+.chip{margin:0;padding:3px 10px;border-radius:99px;background:#223855;color:#bfe9dc;font-size:11px;font-weight:600}.chips{margin-top:8px}
+.pv{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:16px 0 8px;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(86,197,165,.1),rgba(108,169,255,.07));border:1px solid #2f4566;transition:opacity .4s}.pv.off{opacity:.55}
+#ring{transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1),stroke .4s}.bdg{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#223450;color:var(--muted);transition:all .4s}
+.pvr{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);padding:3px 0;animation:rise .4s backwards}.pvr b{color:var(--txt);text-align:right}
+.done{position:absolute;inset:-6px;display:grid;place-items:center;background:rgba(11,18,32,.82);backdrop-filter:blur(3px);border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s}.done.on{opacity:1}.done path{stroke-dasharray:50;stroke-dashoffset:50}.done.on path{animation:dr .6s .15s forwards}.done.on svg{animation:pop .5s}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes pop{from{transform:scale(.6);opacity:0}}
+</style></head><body>
+<header><span class="muted">MONITORING ENERGII • WERSJA 2.0</span><h1>Centrum EKO DOM</h1><p>Codzienne odczyty gazu, temperatury, ustawienia kotła i analiza zużycia.</p></header>
+<main class="wrap"><div id="warn" class="warn" style="display:none">⚠ Ta przeglądarka blokuje zapis danych (np. podgląd pliku, tryb prywatny). Pomiary są tylko w pamięci do zamknięcia karty. Otwórz plik bezpośrednio w przeglądarce (Chrome/Safari) i rób „Kopię JSON”.</div>
+<div class="cards">
+<div class="card"><div class="k">Ostatni stan gazomierza</div><div class="v" id="meterNow">—</div><div class="k">m³</div></div>
+<div class="card"><div class="k">Ostatnie tempo zużycia</div><div class="v" id="dailyNow">—</div><div class="k">m³ / 24 h</div></div>
+<div class="card"><div class="k">Średnia z 7 dni</div><div class="v" id="weekly">—</div><div class="k">m³ / dobę</div></div>
+<div class="card"><div class="k">Średnia temp. zewnętrzna</div><div class="v" id="outside">—</div><div class="k">ostatnie 7 dni • °C</div></div><div class="card"><div class="k">Zużycie z ostatnich 30 dni</div><div class="v" id="use30">—</div><div class="k" id="use30n">m³</div></div><div class="card"><div class="k">Szacowany koszt (30 dni)</div><div class="v" id="cost">—</div><div class="k">zł • cena <input id="price" type="number" step=".01" min="0" style="width:80px;padding:4px"> zł/m³</div></div>
 </div>
-<canvas id="fx"></canvas>
-<div id="start"><div class="sbox"><h1 id="ttl"></h1><p>Drag the blocks onto the board.<br>Fill rows or columns to clear them.<br>Chain clears to build combos!</p><button class="btn big" id="play">Play</button></div></div>
-<div id="over"><div class="card"><h2>Game over</h2><div class="big" id="fs">0</div><p id="nb">No room left for the pieces</p><button class="btn" id="again">Play again</button></div></div>
+<div class="layout">
+<section class="panel"><h2>Dodaj pomiar</h2><form id="form" style="position:relative"><div class="prog"><i id="prog"></i></div><div id="fields"></div><div class="chips"><button type="button" class="chip" id="cp">↺ Ustawienia kotła z ostatniego pomiaru</button></div>
+<div class="field" style="margin-top:12px"><label>Uwagi / zmiany ustawień</label><textarea id="notes" placeholder="Np. zmiana temperatury kotła, kąpiel, gotowanie..."></textarea></div>
+<div class="pv off" id="pv"><svg viewBox="0 0 96 96" width="96" height="96"><circle cx="48" cy="48" r="34" fill="none" stroke="#223450" stroke-width="9"/><circle id="ring" cx="48" cy="48" r="34" fill="none" stroke="#3b5276" stroke-width="9" stroke-linecap="round" stroke-dasharray="214" stroke-dashoffset="214" transform="rotate(-90 48 48)"/><text x="48" y="53" text-anchor="middle" fill="#edf4fc" font-size="17" font-weight="700" id="pvRate">—</text></svg><div><span class="bdg" id="pvBadge">Wpisz stan licznika</span><div id="pvRows"></div></div></div>
+<p class="note">Wpisz narastający stan licznika. Podgląd na żywo ocenia odczyt na tle historii (mediana i odchylenie MAD) oraz oczekiwanego zużycia dla danej temperatury (regresja liniowa).</p><button type="submit">Zapisz pomiar</button><button type="button" class="alt" id="clear">Wyczyść</button><div class="status" id="status"></div>
+<div class="done" id="done"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="none" stroke="#56c5a5" stroke-width="4"/><path d="M26 43l11 11 21-23" fill="none" stroke="#56c5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></form></section>
+<section class="panel">
+<div class="charthead"><h2 id="chartTitle">Zużycie gazu</h2><select id="range"><option value="all">Cała historia</option><option value="7">7 dni</option><option value="30" selected>30 dni</option><option value="90">90 dni</option></select></div>
+<div class="tabs"><button class="active" data-mode="daily">Zużycie dobowe</button><button data-mode="meter">Licznik</button><button data-mode="temps">Temperatury</button><button data-mode="corr">Zużycie a temp.</button><button data-mode="boiler">Kocioł</button></div>
+<div class="chart"><canvas id="chart"></canvas><div id="tip" class="tip"></div></div><p class="note" id="chartNote">Tempo dobowe obliczane z czasu między kolejnymi odczytami.</p>
+<h2 style="margin-top:20px">Historia pomiarów</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Licznik</th><th>m³/24h</th><th>Zewn.</th><th>Dół</th><th>Piętro</th><th></th></tr></thead><tbody id="tbody"></tbody></table><p id="empty" class="muted">Brak pomiarów.</p></div>
+<button class="alt" id="csv">Eksport CSV</button><button class="alt" id="backup">Kopia JSON</button><button class="alt" id="restore">Import kopii</button><input id="file" type="file" accept=".json" hidden><button class="del" id="wipe">Usuń wszystkie dane</button>
+<p class="note">Dane zapisują się lokalnie w tej przeglądarce na tym urządzeniu. Nie ma automatycznej synchronizacji między telefonem i komputerem. Rób kopię JSON.</p>
+</section></div></main>
 <script>
-const $=s=>document.querySelector(s),N=8;
-const COL=['#ff4d6d','#ff9a2e','#ffd93d','#3ddc6e','#25c4e4','#4d7cff','#b25cff'];
-const SH=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],
-[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],
-[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,1]],
-[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,2],[1,2],[2,0],[2,1],[2,2]],
-[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[2,1]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[1,1],[1,2]]];
-const board=$('#board'),slots=[...document.querySelectorAll('.slot')],cells=[];
-for(let i=0;i<64;i++){const d=document.createElement('div');d.className='cell';board.appendChild(d);cells.push(d)}
-let grid,tray,score,shown,best=0,combo,miss,busy,D=null,P=[];
-let ghostIdx=[],lastKey='',gid=0,raf=0,px=0,py=0,br=null,tw=0,run=0;
-try{best=+localStorage.getItem('blockpop_best')||0}catch(e){}
-const pitch=()=>board.clientWidth/N;
-function rnd(){const s=SH[Math.random()*SH.length|0];return{s,c:Math.random()*7|0,w:Math.max(...s.map(x=>x[1]))+1,h:Math.max(...s.map(x=>x[0]))+1}}
-function mk(p,z){const e=document.createElement('div');e.className='pc';e.style.width=p.w*z+'px';e.style.height=p.h*z+'px';
- p.s.forEach(([a,b])=>{const c=document.createElement('div');c.className='cell f c'+p.c;c.style.cssText=`width:${z}px;height:${z}px;left:${b*z}px;top:${a*z}px`;e.appendChild(c)});return e}
-function paint(){cells.forEach((d,i)=>{const v=grid[i>>3][i&7];d.className='cell'+(v>=0?' f c'+v:'')})}
-function renderTray(anim){slots.forEach((s,i)=>{s.innerHTML='';if(tray[i]){const e=mk(tray[i],pitch()*.55);if(anim)e.classList.add('in');s.appendChild(e)}})}
-const fits=(s,r,c)=>s.every(([a,b])=>{const y=r+a,x=c+b;return y>=0&&y<N&&x>=0&&x<N&&grid[y][x]<0});
-const anyFit=s=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return true;return false};
-function setScore(n){cancelAnimationFrame(tw);const from=shown,t0=performance.now(),el=$('#sc');score=n;
- (function f(t){const k=Math.min(1,(t-t0)/600);shown=Math.round(from+(n-from)*k);el.textContent=shown;if(k<1)tw=requestAnimationFrame(f)})(t0);
- el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-function deal(){for(let t=0;t<30;t++){const a=[rnd(),rnd(),rnd()];if(a.some(p=>anyFit(p.s)))return a}return[rnd(),rnd(),rnd()]}
-function newGame(){gid++;if(D){D.el.remove();D=null}clearGhost();board.querySelectorAll('.fxc').forEach(e=>e.remove());P=[];
- grid=Array.from({length:N},()=>Array(N).fill(-1));score=0;shown=0;combo=0;miss=0;busy=false;showCombo();
- $('#sc').textContent=0;$('#bs').textContent=best;$('#over').classList.remove('on');paint();tray=deal();renderTray(true)}
-// drag
-function paintCell(i){const v=grid[i>>3][i&7];cells[i].className='cell'+(v>=0?' f c'+v:'')}
-function clearGhost(){ghostIdx.forEach(paintCell);ghostIdx=[]}
-slots.forEach((s,i)=>s.addEventListener('pointerdown',e=>{
- if(busy||!tray[i]||D||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();
- try{s.setPointerCapture(e.pointerId)}catch(_){}
- const z=pitch(),p=tray[i],el=mk(p,z);el.classList.add('float');document.body.appendChild(el);
- s.firstChild.style.opacity=.2;br=board.getBoundingClientRect();lastKey='';
- D={i,el,p,z,pid:e.pointerId,lift:e.pointerType==='mouse'?20:Math.max(70,z*1.7),ok:false,r:0,c:0};update(e.clientX,e.clientY)}));
-function update(X,Y){if(!D)return;const{p,z}=D,x=X-p.w*z/2,y=Y-p.h*z-D.lift;
- D.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;
- const c=Math.round((x-br.left)/z),r=Math.round((y-br.top)/z),key=r+','+c;
- if(key===lastKey)return;lastKey=key;D.r=r;D.c=c;D.ok=fits(p.s,r,c);ghost()}
-function ghost(){clearGhost();if(!D.ok)return;const{p,r,c}=D,t=grid.map(a=>a.slice());
- p.s.forEach(([a,b])=>{const i=(r+a)*N+c+b;t[r+a][c+b]=p.c;cells[i].classList.add('g','c'+p.c);ghostIdx.push(i)});
- const add=i=>{cells[i].classList.add('will');ghostIdx.push(i)};
- for(let k=0;k<N;k++){if(t[k].every(v=>v>=0))for(let j=0;j<N;j++)add(k*N+j);
-  if(t.every(row=>row[k]>=0))for(let j=0;j<N;j++)add(j*N+k)}}
-function end(e,cancel){if(!D||(e&&e.pointerId!==D.pid))return;cancelAnimationFrame(raf);raf=0;
- if(!cancel&&e)update(e.clientX,e.clientY);
- const d=D;D=null;d.el.remove();clearGhost();lastKey='';
- if(!cancel&&d.ok)place(d.i,d.r,d.c);else renderTray()}
-addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.pid)return;px=e.clientX;py=e.clientY;
- if(!raf)raf=requestAnimationFrame(()=>{raf=0;update(px,py)})});
-addEventListener('pointerup',e=>end(e,false));
-addEventListener('pointercancel',e=>end(e,true));
-addEventListener('blur',()=>end(null,true));
-addEventListener('contextmenu',e=>e.preventDefault());
-// game logic
-function place(i,r,c){const p=tray[i];tray[i]=null;
- p.s.forEach(([a,b])=>grid[r+a][c+b]=p.c);
- const set=new Set();let n=0;
- for(let k=0;k<N;k++){if(grid[k].every(v=>v>=0)){n++;for(let j=0;j<N;j++)set.add(k*N+j)}
-  if(grid.every(row=>row[k]>=0)){n++;for(let j=0;j<N;j++)set.add(j*N+k)}}
- let gain=p.s.length;
- if(n){miss=0;combo++;gain+=10*n*n*combo;const z=pitch();
-  set.forEach(idx=>{const v=grid[idx>>3][idx&7],dl=(Math.abs((idx>>3)-r)+Math.abs((idx&7)-c))*28,col=COL[v],o=document.createElement('div');
-   o.className='cell f fxc clr c'+v;o.style.cssText=`width:${z}px;height:${z}px;left:${(idx&7)*z}px;top:${(idx>>3)*z}px;--dl:${dl}ms`;
-   board.appendChild(o);setTimeout(()=>o.remove(),1300);
-   setTimeout(()=>burst(cells[idx].getBoundingClientRect(),col),dl+120)});
-  set.forEach(idx=>grid[idx>>3][idx&7]=-1)}
- else if(++miss>=3)combo=0;
- paint();
- p.s.forEach(([a,b])=>{if(grid[r+a][c+b]>=0)cells[(r+a)*N+c+b].classList.add('pop')});
- showCombo();setScore(score+gain);
- if(n){let word=n>=3?'Amazing!':n==2?'Great!':'';if(combo>1)word+=(word?' ':'')+'Combo ×'+combo;text('+'+gain,word);
-  if(n>1||combo>2){const w=$('#bw');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}}
- next()}
-function showCombo(){const e=$('#cb');if(combo>1){e.textContent='Combo ×'+combo;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else e.classList.remove('on')}
-function next(){let fresh=false;if(tray.every(p=>!p)){tray=deal();fresh=true}
- renderTray(fresh);if(!tray.some(p=>p&&anyFit(p.s)))over()}
-function over(){busy=true;const g=gid;let nb='No room left for the pieces';
- if(score>best){best=score;nb='New best score! 🎉';try{localStorage.setItem('blockpop_best',best)}catch(e){}}
- $('#bs').textContent=best;$('#fs').textContent=score;$('#nb').textContent=nb;
- let k=0;cells.forEach((d,i)=>{const v=grid[i>>3][i&7];if(v>=0&&k++%2==0)setTimeout(()=>{if(g===gid)burst(d.getBoundingClientRect(),COL[v])},i*12)});
- setTimeout(()=>{if(g===gid)$('#over').classList.add('on')},900)}
-function text(a,b){const r=board.getBoundingClientRect(),e=document.createElement('div');e.className='txt';
- e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px';e.innerHTML=a+(b?`<small>${b}</small>`:'');
- document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
-// particles
-const cv=$('#fx'),cx=cv.getContext('2d');
-function fit(){cv.width=innerWidth;cv.height=innerHeight}fit();
-addEventListener('resize',()=>{fit();if(!D)renderTray()});
-function burst(b,col){const x=b.left+b.width/2,y=b.top+b.height/2;
- for(let i=0;i<6&&P.length<300;i++){const a=Math.random()*6.28,sp=2+Math.random()*5;P.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,l:1,s:4+Math.random()*7,c:col,r:Math.random()*6})}
- if(!run){run=1;requestAnimationFrame(loop)}}
-function loop(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.l>0);
- for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.vx*=.99;p.l-=.025;p.r+=.2;const co=Math.cos(p.r),si=Math.sin(p.r);
-  cx.setTransform(co,si,-si,co,p.x,p.y);cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s)}
- cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;
- if(P.length)requestAnimationFrame(loop);else run=0}
-$('#re').onclick=newGame;$('#again').onclick=newGame;
-$('#ttl').innerHTML=[...'BLOCK POP'].map((c,i)=>c==' '?'<br>':`<span style="color:${COL[i%7]};animation-delay:${i*.1}s">${c}</span>`).join('');
-for(let i=0;i<16;i++){const f=document.createElement('i'),z=26+Math.random()*50;f.className='fb c'+(i%7);
- f.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;$('#start').appendChild(f)}
-$('#play').onclick=()=>{$('#start').classList.add('off');newGame()};
-newGame();busy=true;
-</script>
-</body>
-</html>
+const KEY='eko_dom_2_entries';let storageOK=true,data=[],mode='daily',raw=null;
+try{raw=localStorage.getItem(KEY)}catch(e){storageOK=false}
+try{data=JSON.parse(raw||'[]');if(!Array.isArray(data))data=[]}catch(e){data=[]}
+try{localStorage.setItem(KEY+'_t','1');localStorage.removeItem(KEY+'_t')}catch(e){storageOK=false}
+const el=id=>document.getElementById(id), val=id=>el(id).value===''?null:Number(el(id).value), fmt=(x,n=2)=>x==null||!Number.isFinite(x)?'—':x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n});
+function now(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());el('date').value=d.toISOString().slice(0,16)}
+function ordered(){return [...data].sort((a,b)=>new Date(a.date)-new Date(b.date))}
+function enriched(){return ordered().map((x,i,a)=>{if(!i)return {...x,rate:null};let h=(new Date(x.date)-new Date(a[i-1].date))/36e5,d=x.meter-a[i-1].meter;return {...x,rate:h>0&&d>=0?d*24/h:null}})}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));storageOK=true;warn();return true}catch(e){storageOK=false;warn();return false}}
+function periodUse(a,days){let s=Date.now()-days*864e5,i=a.findIndex(x=>new Date(x.date)>=s);if(i<0)return null;if(i>0)i--;let f=a[i],l=a.at(-1),hrs=(new Date(l.date)-new Date(f.date))/36e5;return hrs>0?{use:l.meter-f.meter,hrs}:null}
+let price=0;try{price=Number(localStorage.getItem(KEY+'_price'))||0}catch(e){}
+function warn(){el('warn').style.display=storageOK?'none':'block'}
+function weeklyAvg(a){let s=Date.now()-7*864e5,i=a.findIndex(x=>new Date(x.date)>=s);if(i<0)return null;if(i>0)i--;let f=a[i],l=a.at(-1),h=(new Date(l.date)-new Date(f.date))/36e5;return h>0?(l.meter-f.meter)*24/h:null}
+function render(){let a=enriched(),last=a.at(-1),week=a.filter(x=>x.rate!=null&&Date.now()-new Date(x.date)<7*864e5),temps=a.filter(x=>x.out!=null&&Date.now()-new Date(x.date)<7*864e5).map(x=>x.out);
+setNum('meterNow',last?last.meter:null,3);setNum('dailyNow',last?last.rate:null);setNum('weekly',weeklyAvg(a));let u=periodUse(a,30);setNum('use30',u?u.use:null);el('use30n').textContent=u?'m³ • z '+fmt(u.hrs/24,1)+' dni danych':'m³';setNum('cost',u&&price>0?u.use*price:null);setNum('outside',temps.length?temps.reduce((s,x)=>s+x,0)/temps.length:null,1);
+let tb=el('tbody');tb.innerHTML='';el('empty').style.display=a.length?'none':'block';[...a].reverse().forEach(x=>{let tr=document.createElement('tr');tr.title=x.notes||'';[new Date(x.date).toLocaleString('pl-PL'),fmt(x.meter,3),fmt(x.rate),fmt(x.out,1),fmt(x.down,1),fmt(x.up,1)].forEach(t=>{let td=document.createElement('td');td.textContent=t;tr.append(td)});let td=document.createElement('td'),b=document.createElement('button');b.textContent='Usuń';b.className='del';b.onclick=()=>{if(confirm('Usunąć ten wpis?')){data=data.filter(y=>y.id!==x.id);persist();render()}};let e2=document.createElement('button');e2.textContent='Edytuj';e2.className='alt';e2.onclick=()=>edit(x);td.append(e2,b);tr.append(td);tb.append(tr)});draw(a);if(el('fields').firstChild)upd()}
+const MODES={
+daily:{t:'Zużycie gazu',n:'Słupki: zużycie na 24 h między odczytami. Pomarańczowe — ponad 25% powyżej średniej; linia przerywana — średnia z okresu; niebieska — średnia krocząca z 3 odczytów.',s:[['rate','m³/24h','#56c5a5']],bar:1},
+meter:{t:'Stan gazomierza',n:'Narastający stan gazomierza.',s:[['meter','Licznik m³','#6ca9ff']]},
+temps:{t:'Temperatury',n:'Porównanie temperatur zewnętrznej i wewnętrznych.',s:[['out','Zewn.','#6ca9ff'],['down','Dół','#56c5a5'],['up','Piętro','#f4b65f']]},
+boiler:{t:'Kocioł',n:'Zasilanie kotła oraz nastawy dzienna i nocna (°C).',s:[['flow','Zasilanie','#f4b65f'],['day','Nastawa dzień','#56c5a5'],['night','Nastawa noc','#6ca9ff']]},
+corr:{t:'Zużycie a temperatura zewnętrzna',n:'Każdy punkt to jeden odczyt. Linia to trend: im zimniej, tym zwykle więcej gazu.',scatter:1}};
+function edit(x){['date','meter','out','down','up','flow','day','night','notes'].forEach(k=>el(k).value=x[k]??'');el('status').textContent='Edytujesz wpis. Zapisz, aby zastąpić (ta sama data).';upd();scrollTo({top:0,behavior:'smooth'})}
+let anim=0,hov=-1,view=null,lastKey='';
+const ease=t=>1-Math.pow(1-t,3),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rgba=(hx,al)=>{let n=parseInt(hx.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${al})`},esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function setNum(id,v,d=2){let e=el(id);if(v==null||!Number.isFinite(v)){e.textContent='—';e._v=null;return}let from=e._v??0;e._v=v;cancelAnimationFrame(e._r);if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===v){e.textContent=fmt(v,d);return}let t0=performance.now();const s=t=>{let k=Math.min(1,(t-t0)/800);e.textContent=fmt(from+(v-from)*ease(k),d);if(k<1)e._r=requestAnimationFrame(s)};e._r=requestAnimationFrame(s)}
+function nice(mn,mx){let span=(mx-mn)||1,st=Math.pow(10,Math.floor(Math.log10(span/4))),m=span/4/st;st*=m<1.5?1:m<3?2:m<7?5:10;let lo=Math.floor(mn/st+1e-9)*st,hi=Math.ceil(mx/st-1e-9)*st,t=[];for(let v=lo;v<=hi+st/2;v+=st)t.push(+v.toFixed(6));return{lo,hi,t}}
+function curve(ctx,P){ctx.moveTo(P[0].x,P[0].y);for(let i=0;i<P.length-1;i++){let p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2,lo=Math.min(p1.y,p2.y),hi=Math.max(p1.y,p2.y);ctx.bezierCurveTo(p1.x+(p2.x-p0.x)*.17,clamp(p1.y+(p2.y-p0.y)*.17,lo,hi),p2.x-(p3.x-p1.x)*.17,clamp(p2.y-(p3.y-p1.y)*.17,lo,hi),p2.x,p2.y)}}
+function segs(a,f,sx,sy){let out=[],cur=[];a.forEach((x,i)=>{let v=f(x,i);if(v==null||!Number.isFinite(v)){if(cur.length)out.push(cur);cur=[]}else cur.push({x:sx(i),y:sy(v)})});if(cur.length)out.push(cur);return out}
+function tip(html,x,y){let t=el('tip');if(html==null){t.style.opacity=0;return}t.innerHTML=html;t.style.opacity=1;let w=t.offsetWidth;t.style.left=clamp(x-w/2,4,view.w-w-4)+'px';t.style.top=Math.max(2,y-t.offsetHeight-12)+'px'}
+function draw(a){
+let days=el('range').value;if(days!=='all'){let since=Date.now()-Number(days)*864e5;a=a.filter(x=>new Date(x.date)>=since)}
+let M=MODES[mode],c=el('chart'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1,w=r.width,h=r.height;
+c.width=w*dpr;c.height=h*dpr;el('chartTitle').textContent=M.t;el('chartNote').textContent=M.n;
+let V={a,M,c,dpr,w,h,L:46,R:16,T:36,B:32};V.pw=w-V.L-V.R;V.ph=h-V.T-V.B;view=V;hov=-1;tip(null);
+if(M.scatter){let p=a.filter(x=>x.rate!=null&&x.out!=null);V.p=p;
+ if(p.length>=2){let xs=p.map(x=>x.out),ys=p.map(x=>x.rate),x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0--;x1++}
+  let nx=nice(x0,x1),ny=nice(Math.min(0,...ys),Math.max(...ys));V.nx=nx;V.ny=ny;
+  V.X=v=>V.L+(v-nx.lo)*V.pw/(nx.hi-nx.lo);V.Y=v=>V.T+(ny.hi-v)*V.ph/(ny.hi-ny.lo);
+  let n=p.length,mx=xs.reduce((u,v)=>u+v,0)/n,my=ys.reduce((u,v)=>u+v,0)/n,sxx=xs.reduce((u,v)=>u+(v-mx)**2,0),sxy=xs.reduce((u,v,i)=>u+(v-mx)*(ys[i]-my),0),syy=ys.reduce((u,v)=>u+(v-my)**2,0);
+  if(sxx>0){V.k=sxy/sxx;V.b=my-V.k*mx;V.r2=syy>0?sxy*sxy/(sxx*syy):0}}
+}else{let ss=M.s,vs=a.flatMap(x=>ss.map(q=>x[q[0]])).filter(v=>v!=null&&Number.isFinite(v));
+ if(vs.length){let mn=Math.min(...vs),mx=Math.max(...vs);if(M.bar)mn=Math.min(0,mn);let ny=nice(mn,mx);V.ny=ny;
+  V.sx=i=>M.bar?V.L+(i+.5)*V.pw/a.length:V.L+(a.length===1?V.pw/2:i*V.pw/(a.length-1));V.sy=v=>V.T+(ny.hi-v)*V.ph/(ny.hi-ny.lo);
+  if(M.bar){let rs=a.map(x=>x.rate).filter(v=>v!=null);V.avg=rs.length?rs.reduce((u,v)=>u+v,0)/rs.length:null;
+   V.ma=a.map((x,i)=>{let q=a.slice(Math.max(0,i-2),i+1).map(y=>y.rate).filter(v=>v!=null);return q.length?q.reduce((u,v)=>u+v,0)/q.length:null})}}}
+cancelAnimationFrame(anim);let key=mode+days+a.length,go=key!==lastKey&&!matchMedia('(prefers-reduced-motion:reduce)').matches;lastKey=key;
+if(!go){paint(1);return}
+let t0=performance.now();const st=t=>{let k=Math.min(1,(t-t0)/900);paint(ease(k));if(k<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
+function paint(p){
+let V=view;if(!V)return;let {a,M,c,dpr,w,h,L,R,T,pw,ph}=V,ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.font='11px system-ui,sans-serif';
+let ny=V.ny;
+if(M.scatter&&!V.X||!M.scatter&&!ny){ctx.textAlign='center';ctx.fillStyle='#9aabc1';ctx.font='14px system-ui';ctx.fillText(M.scatter?'Potrzebne min. 2 odczyty z temperaturą zewnętrzną.':'Brak danych do wykresu. Dodaj pomiary.',w/2,h/2);return}
+let Y=M.scatter?V.Y:V.sy,stp=ny.t[1]-ny.t[0],dd=stp<.1?2:stp<1?1:0;
+ctx.textAlign='right';ctx.lineWidth=1;ny.t.forEach(t=>{let y=Math.round(Y(t))+.5;ctx.strokeStyle='rgba(154,171,193,.13)';ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8497b0';ctx.fillText(fmt(t,dd),L-8,y+4)});
+ctx.textAlign='center';ctx.fillStyle='#8497b0';
+if(M.scatter)V.nx.t.forEach(t=>ctx.fillText(fmt(t,0)+'°C',V.X(t),h-10));
+else{let step=Math.max(1,Math.ceil(a.length/7));a.forEach((x,i)=>{if(i%step===0||(i===a.length-1&&i%step>step/2))ctx.fillText(new Date(x.date).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'}),clamp(V.sx(i),L+12,w-R-12),h-10)})}
+const legend=it=>{let lx=L;ctx.textAlign='left';it.forEach(([n,col])=>{ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lx,T-18);ctx.lineTo(lx+12,T-18);ctx.stroke();ctx.fillStyle='#b4c2d4';ctx.fillText(n,lx+18,T-14);lx+=ctx.measureText(n).width+36})};
+if(M.scatter){let X=V.X;
+ if(V.k!=null){ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();let xa=V.nx.lo,xb=xa+(V.nx.hi-xa)*p;ctx.strokeStyle='#f4b65f';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(X(xa),Y(V.k*xa+V.b));ctx.lineTo(X(xb),Y(V.k*xb+V.b));ctx.stroke();ctx.restore()}
+ V.p.forEach((q,i)=>{let e=ease(clamp(p*1.5-i/V.p.length*.5,0,1)),on=i===hov;ctx.fillStyle=rgba('#56c5a5',on?1:.72);ctx.strokeStyle='#142137';ctx.lineWidth=1.5;ctx.shadowColor='#56c5a5';ctx.shadowBlur=on?16:6;ctx.beginPath();ctx.arc(X(q.out),Y(q.rate),(on?7:5)*e,0,7);ctx.fill();ctx.shadowBlur=0;ctx.stroke()});
+ if(V.k!=null){ctx.globalAlpha=clamp(p*2-1,0,1);ctx.fillStyle='#f4b65f';ctx.textAlign='left';ctx.font='12px system-ui';ctx.fillText('trend: '+fmt(-V.k)+' m³/dobę na każdy 1 °C chłodniej  •  R² = '+fmt(V.r2),L,T-14);ctx.globalAlpha=1}
+ return}
+let ss=M.s,sx=V.sx,sy=V.sy,base=sy(ny.lo);
+const line=(f,col,fill,lw)=>{ctx.save();ctx.beginPath();ctx.rect(0,0,p<1?L+pw*p:w,h);ctx.clip();segs(a,f,sx,sy).forEach(S=>{if(S.length>1){ctx.beginPath();curve(ctx,S);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineJoin='round';ctx.shadowColor=col;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;if(fill){ctx.lineTo(S.at(-1).x,base);ctx.lineTo(S[0].x,base);ctx.closePath();let g=ctx.createLinearGradient(0,T,0,base);g.addColorStop(0,rgba(col,fill));g.addColorStop(1,rgba(col,0));ctx.fillStyle=g;ctx.fill()}}if(a.length<=40||S.length===1)S.forEach(q=>{ctx.fillStyle=col;ctx.strokeStyle='#142137';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,3.5,0,7);ctx.fill();ctx.stroke()})});ctx.restore()};
+if(M.bar){let n=a.length,bw=clamp(pw/n*.68,3,30),z=sy(0);
+ a.forEach((x,i)=>{let v=x.rate;if(v==null)return;let e=ease(clamp(p*1.5-i/n*.5,0,1)),y=z-(z-sy(v))*e,col=V.avg&&v>V.avg*1.25?'#f4b65f':'#56c5a5',g=ctx.createLinearGradient(0,Math.min(y,z),0,z);g.addColorStop(0,rgba(col,1));g.addColorStop(1,rgba(col,i===hov?.6:.22));ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(sx(i)-bw/2,Math.min(y,z),bw,Math.max(2,Math.abs(z-y)),[Math.min(5,bw/2),Math.min(5,bw/2),0,0]);ctx.fill()});
+ if(V.avg!=null){let y=sy(V.avg);ctx.save();ctx.globalAlpha=p;ctx.strokeStyle='rgba(237,244,252,.5)';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#edf4fc';ctx.textAlign='right';ctx.fillText('średnia '+fmt(V.avg),w-R,y-5);ctx.restore()}
+ line((x,i)=>V.ma[i],'#6ca9ff',0,2.2);legend([['m³/24h','#56c5a5'],['ponad +25% średniej','#f4b65f'],['średnia krocząca','#6ca9ff']])}
+else{ss.forEach(q=>line(x=>x[q[0]],q[2],ss.length>1?.1:.3,2.5));if(ss.length>1)legend(ss.map(q=>[q[1],q[2]]))}
+if(hov>=0){let x=sx(hov);ctx.strokeStyle='rgba(237,244,252,.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,base);ctx.stroke();if(!M.bar)ss.forEach(q=>{let v=a[hov][q[0]];if(v==null)return;ctx.fillStyle=q[2];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,sy(v),5.5,0,7);ctx.fill();ctx.stroke()})}}
+function hover(e){let V=view;if(!V||!(V.M.scatter?V.X:V.ny))return;let r=V.c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=-1,bd=1e9,sc=V.M.scatter,list=sc?V.p:V.a;
+list.forEach((q,i)=>{let d=sc?Math.hypot(V.X(q.out)-mx,V.Y(q.rate)-my):Math.abs(V.sx(i)-mx);if(d<bd){bd=d;best=i}});if(sc&&bd>24)best=-1;
+if(best===hov)return;hov=best;cancelAnimationFrame(anim);paint(1);if(best<0){tip(null);return}
+let q=list[best],d=new Date(q.date).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),rows,px,py;
+if(sc){rows=[['Zużycie','#56c5a5',fmt(q.rate)+' m³/24h'],['Temp. zewn.','#6ca9ff',fmt(q.out,1)+' °C']];px=V.X(q.out);py=V.Y(q.rate)}
+else{let u=mode==='meter'?[' m³',3]:mode==='daily'?[' m³/24h',2]:[' °C',1];rows=V.M.s.filter(s=>q[s[0]]!=null).map(s=>[s[1],s[2],fmt(q[s[0]],u[1])+u[0]]);px=V.sx(best);py=Math.min(V.h,...V.M.s.filter(s=>q[s[0]]!=null).map(s=>V.sy(q[s[0]])))}
+tip('<b>'+d+'</b>'+rows.map(r=>'<div><i style="background:'+r[1]+'"></i>'+r[0]+' <b>'+r[2]+'</b></div>').join('')+(q.notes?'<div class="tn">'+esc(q.notes.slice(0,80))+'</div>':''),px,py)}
+el('chart').addEventListener('pointermove',hover);el('chart').addEventListener('pointerleave',()=>{if(hov>=0){hov=-1;paint(1)}tip(null)});
+document.querySelectorAll('.card').forEach((c,i)=>c.style.setProperty('--i',i));
+const FG=[['Odczyt','#6ca9ff',[['date','Data i godzina *'],['meter','Stan gazomierza (m³) *',.1,'778.795']]],['Temperatury','#f4b65f',[['out','Zewnętrzna (°C)',.5,'-2.5'],['down','Na dole (°C)',.5,'20.5'],['up','Na piętrze (°C)',.5,'19.5']]],['Kocioł','#f08aa0',[['flow','Zasilanie (°C)',1,'50'],['day','Nastawa dzienna (°C)',.5,'20.5'],['night','Nastawa nocna (°C)',.5,'19.0']]]];
+el('fields').innerHTML=FG.map(([t,c,fs])=>`<div class="fgroup" style="--g:${c}">${t}</div><div class="grid">`+fs.map(([id,l,st,ph])=>st?`<div class="field" id="f_${id}"><label>${l}</label><div class="num"><input id="${id}" type="number" step=".001" ${id==='meter'?'min="0" required':''} placeholder="${ph}"><span class="st"><button type="button" data-s="${id}" data-d="${-st}">−</button><button type="button" data-s="${id}" data-d="${st}">+</button></span></div><div class="hint" id="h_${id}"></div></div>`:`<div class="field" id="f_${id}"><label>${l}</label><input id="${id}" type="datetime-local" required><div class="hint"><button type="button" class="chip" id="nowb">⏱ Teraz</button></div></div>`).join('')+'</div>').join('');
+function stats(){let a=enriched().filter(x=>x.rate!=null),r=a.map(x=>x.rate).sort((p,q)=>p-q),md=v=>{let n=v.length;return n?(n%2?v[n>>1]:(v[n/2-1]+v[n/2])/2):null},m=md(r),mad=r.length?md(r.map(v=>Math.abs(v-m)).sort((p,q)=>p-q)):null,p=a.filter(x=>x.out!=null),k=null,b=null;
+if(p.length>=4){let n=p.length,mx=p.reduce((u,x)=>u+x.out,0)/n,my=p.reduce((u,x)=>u+x.rate,0)/n,sxx=p.reduce((u,x)=>u+(x.out-mx)**2,0),sxy=p.reduce((u,x)=>u+(x.out-mx)*(x.rate-my),0);if(sxx>0){k=sxy/sxx;b=my-k*mx}}
+return{n:r.length,m,mad,k,b}}
+function ring(f,col){let c=el('ring');c.style.strokeDashoffset=214*(1-f);c.style.stroke=col}
+function upd(){
+let v=id=>el(id).value,filled=['date','meter','out','down','up','flow','day','night'].filter(k=>v(k)!=='').length;el('prog').style.width=filled/8*100+'%';
+let d=v('date'),m=val('meter'),o=val('out'),prev=d?ordered().filter(y=>new Date(y.date)<new Date(d)).at(-1):null,S=stats(),pv=el('pv'),fm=el('f_meter'),hm=el('h_meter'),bd=el('pvBadge');
+fm.classList.remove('bad','good');
+const off=t=>{pv.classList.add('off');setNum('pvRate',null);el('pvRate').textContent='—';ring(0,'#3b5276');bd.textContent=t;bd.style.cssText='';el('pvRows').innerHTML=''};
+if(!prev){hm.textContent='Pierwszy pomiar — zapisze punkt startowy.';off('Potrzebne min. 2 odczyty');return}
+let h=(new Date(d)-new Date(prev.date))/36e5,ref=S.k!=null&&o!=null&&S.b+S.k*o>0?S.b+S.k*o:S.m;
+hm.innerHTML='Poprzedni: <b>'+fmt(prev.meter,3)+'</b>'+(ref!=null&&h>0?' · spodziewany ≈ <button type="button" class="chip" data-fill="'+(prev.meter+ref*h/24).toFixed(3)+'">'+fmt(prev.meter+ref*h/24,3)+'</button>':'');
+if(m==null){off('Wpisz stan licznika');return}
+let dm=m-prev.meter;if(dm<0||h<=0){fm.classList.add('bad');hm.innerHTML+=' <span class="err">⚠ '+(dm<0?'niższy niż poprzedni':'data przed poprzednim')+'</span>';off('Sprawdź dane');return}
+let rate=dm*24/h,z=S.n>=3?.6745*(rate-S.m)/(S.mad||S.m*.1||.1):0,vd=S.n<3?['Za mało danych do oceny','#9aabc1']:z>3.5?['Anomalia — sprawdź odczyt','#ff7a8a']:z>1.5?['Wysokie zużycie','#f4b65f']:z<-1.5?['Niskie zużycie','#6ca9ff']:['Typowe zużycie','#56c5a5'];
+fm.classList.add(z>3.5?'bad':'good');pv.classList.remove('off');setNum('pvRate',rate);ring(clamp(rate/((ref>0?ref:rate||1)*2),0,1),vd[1]);
+bd.textContent=vd[0];bd.style.cssText='background:'+rgba(vd[1],.16)+';color:'+vd[1]+';border:1px solid '+rgba(vd[1],.4);
+let rows=[['Przyrost',fmt(dm,3)+' m³ w '+fmt(h,1)+' h'],['Oczekiwane'+(S.k!=null&&o!=null?' przy '+fmt(o,1)+' °C':' (mediana)'),ref!=null?fmt(ref)+' m³/dobę ('+(rate>=ref?'+':'')+fmt((rate/ref-1)*100,0)+'%)':'—'],['Koszt doby',price>0?fmt(rate*price)+' zł':'ustaw cenę gazu'],['Prognoza 30 dni',price>0?fmt(rate*30*price,0)+' zł':'—']];
+el('pvRows').innerHTML=rows.map((r,i)=>`<div class="pvr" style="animation-delay:${i*60}ms"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}
+el('fields').onclick=e=>{let b=e.target.closest('[data-s],[data-fill]');if(!b)return;if(b.dataset.fill){el('meter').value=b.dataset.fill}else{let i=el(b.dataset.s),l=ordered().at(-1),v=i.value!==''?Number(i.value):(l&&l[i.id]!=null?l[i.id]:Number(i.placeholder));i.value=+(v+Number(b.dataset.d)).toFixed(3)}upd()};
+el('nowb').onclick=()=>{now();upd()};
+el('cp').onclick=()=>{let l=ordered().reverse().find(x=>x.flow!=null||x.day!=null||x.night!=null);if(l){['flow','day','night'].forEach(k=>el(k).value=l[k]??'');upd()}};
+el('form').addEventListener('input',upd);el('form').addEventListener('reset',()=>setTimeout(upd));
+function celebrate(){let d=el('done');d.classList.add('on');setTimeout(()=>d.classList.remove('on'),1500)}
+el('form').onsubmit=e=>{e.preventDefault();let x={id:Date.now().toString(),date:el('date').value,meter:val('meter'),out:val('out'),down:val('down'),up:val('up'),flow:val('flow'),day:val('day'),night:val('night'),notes:el('notes').value};let prev=ordered().filter(y=>new Date(y.date)<new Date(x.date)).at(-1),next=ordered().find(y=>new Date(y.date)>new Date(x.date));if((prev&&x.meter<prev.meter)||(next&&x.meter>next.meter)){if(!confirm('Uwaga: stan licznika nie pasuje do chronologii. Zapisać mimo to?'))return}let old=data.findIndex(y=>y.date===x.date);if(old>=0){if(!confirm('Wpis z tą datą istnieje. Zastąpić?'))return;data.splice(old,1)}data.push(x);let ok=persist();render();el('status').textContent=ok?'Zapisano pomiar.':'Dodano, ale tylko tymczasowo (przeglądarka blokuje zapis). Pobierz kopię JSON.';el('form').reset();now();celebrate()};
+el('clear').onclick=()=>{el('form').reset();now();el('status').textContent=''};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;render()});
+el('range').onchange=render;window.addEventListener('resize',render);
+function download(name,text,type){let u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+el('backup').onclick=()=>download('eko-dom-kopia.json',JSON.stringify(data,null,2),'application/json');
+el('csv').onclick=()=>{let keys=['date','meter','out','down','up','flow','day','night','notes'];let lines=[keys.join(';'),...ordered().map(x=>keys.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(';'))];download('eko-dom-pomiary.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8')};
+el('restore').onclick=()=>el('file').click();el('file').onchange=async e=>{try{if(!e.target.files[0])return;let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(x=>x.date&&Number.isFinite(Number(x.meter))))throw 0;if(confirm('Import zastąpi obecną historię. Kontynuować?')){data=a.map((x,i)=>({...x,meter:Number(x.meter),id:x.id||Date.now()+'_'+i}));persist();render()}}catch{alert('Nieprawidłowy plik kopii.')}e.target.value=''};
+el('wipe').onclick=()=>{if(confirm('Usunąć całą historię?')){data=[];persist();render()}};el('price').value=price||'';el('price').oninput=()=>{price=Number(el('price').value)||0;try{localStorage.setItem(KEY+'_price',price)}catch(e){}render()};now();render();warn();upd();
+</script></body></html>
