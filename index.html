@@ -34,10 +34,20 @@ tbody tr{transition:background .15s}tbody tr:hover{background:rgba(108,169,255,.
 .pvr{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);padding:3px 0;animation:rise .4s backwards}.pvr b{color:var(--txt);text-align:right}
 .done{position:absolute;inset:-6px;display:grid;place-items:center;background:rgba(11,18,32,.82);backdrop-filter:blur(3px);border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s}.done.on{opacity:1}.done path{stroke-dasharray:50;stroke-dashoffset:50}.done.on path{animation:dr .6s .15s forwards}.done.on svg{animation:pop .5s}
 @keyframes dr{to{stroke-dashoffset:0}}@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+[hidden]{display:none!important}
+.wtop{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}.wsearch{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.wsearch input{width:210px}.wsearch button{margin:0}
+#wres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#wres:empty{display:none}#wres .chip{cursor:pointer;padding:6px 12px;font-size:12px}
+.whero{display:flex;align-items:center;gap:18px;margin-top:14px}.wico{font-size:64px;line-height:1}.wbig{font-size:clamp(40px,8vw,60px);font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05}
+.hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:18px}.hr{flex:0 0 66px;text-align:center;padding:10px 6px;border-radius:12px;background:#0d1728;border:1px solid var(--line);font-size:12px;color:var(--muted)}.hr .e{font-size:22px;margin:4px 0}.hr b{display:block;font-size:14px;color:var(--txt)}.hr .rn{color:#8fd5ff;font-size:11px;min-height:14px}
+.days{display:grid;gap:6px;margin-bottom:14px}.dy{display:grid;grid-template-columns:72px 30px 46px 1fr 46px;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#0d1728;border:1px solid var(--line);font-size:13px}.dy .rn{color:#8fd5ff;font-size:11px}.dy .e{font-size:22px}.dy .lo{text-align:right;color:#8fd5ff}.dy .hi{color:#f4b65f}.dy b{font-variant-numeric:tabular-nums}
+.rb{position:relative;height:6px;border-radius:6px;background:#1c2c45}.rb i{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#6ca9ff,#f4b65f)}
+@media(max-width:480px){.dy{grid-template-columns:58px 26px 38px 1fr 38px;gap:6px;padding:8px}.wsearch input{width:100%}.wico{font-size:48px}}
 </style></head><body>
 <header><span class="muted">MONITORING ENERGII • WERSJA 2.0</span><h1>Centrum EKO DOM</h1><p>Codzienne odczyty gazu, temperatury, ustawienia kotła i analiza zużycia.</p></header>
 <main class="wrap"><div id="warn" class="warn" style="display:none">⚠ Ta przeglądarka blokuje zapis danych (np. podgląd pliku, tryb prywatny). Pomiary są tylko w pamięci do zamknięcia karty. Otwórz plik bezpośrednio w przeglądarce (Chrome/Safari) i rób „Kopię JSON”.</div>
-<div class="cards">
+<nav class="tabs" id="mainnav"><button class="active" data-tab="main">📊 Monitoring</button><button data-tab="weather">🌤️ Pogoda</button></nav>
+<div id="tab-main"><div class="cards">
 <div class="card"><div class="k">Ostatni stan gazomierza</div><div class="v" id="meterNow">—</div><div class="k">m³</div></div>
 <div class="card"><div class="k">Ostatnie tempo zużycia</div><div class="v" id="dailyNow">—</div><div class="k">m³ / 24 h</div></div>
 <div class="card"><div class="k">Średnia z 7 dni</div><div class="v" id="weekly">—</div><div class="k">m³ / dobę</div></div>
@@ -56,7 +66,29 @@ tbody tr{transition:background .15s}tbody tr:hover{background:rgba(108,169,255,.
 <h2 style="margin-top:20px">Historia pomiarów</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Licznik</th><th>m³/24h</th><th>Zewn.</th><th>Dół</th><th>Piętro</th><th></th></tr></thead><tbody id="tbody"></tbody></table><p id="empty" class="muted">Brak pomiarów.</p></div>
 <button class="alt" id="csv">Eksport CSV</button><button class="alt" id="backup">Kopia JSON</button><button class="alt" id="restore">Import kopii</button><input id="file" type="file" accept=".json" hidden><button class="del" id="wipe">Usuń wszystkie dane</button>
 <p class="note">Dane zapisują się lokalnie w tej przeglądarce na tym urządzeniu. Nie ma automatycznej synchronizacji między telefonem i komputerem. Rób kopię JSON.</p>
-</section></div></main>
+</section></div></div>
+<div id="tab-weather" hidden>
+<section class="panel">
+<div class="wtop"><div><h2 id="wPlace" style="margin:0">Poznań</h2><div class="note" id="wUpd">Ładowanie…</div></div>
+<div class="wsearch"><input id="wq" placeholder="Szukaj miejscowości…" autocomplete="off"><button type="button" id="wgo">Szukaj</button><button type="button" class="alt" id="wref">↻ Odśwież</button></div></div>
+<div id="wres"></div>
+<div class="whero"><div class="wico" id="wIco">⏳</div><div><div class="wbig" id="wBig">—</div><div class="muted" id="wDesc">Pobieram aktualną pogodę…</div></div></div>
+</section>
+<div class="cards" style="margin-top:14px">
+<div class="card"><div class="k">Odczuwalna</div><div class="v" id="wFeel">—</div><div class="k">°C</div></div>
+<div class="card"><div class="k">Wiatr</div><div class="v" id="wWind">—</div><div class="k" id="wWindD">km/h</div></div>
+<div class="card"><div class="k">Wilgotność</div><div class="v" id="wHum">—</div><div class="k">%</div></div>
+<div class="card"><div class="k">Ciśnienie</div><div class="v" id="wPres">—</div><div class="k">hPa</div></div>
+</div>
+<section class="panel">
+<h2>Najbliższe godziny</h2><div class="hours" id="wHours"></div>
+<h2>Prognoza na 7 dni</h2><div class="days" id="wDays"></div>
+<p class="note" id="wAvg"></p>
+<button type="button" id="wuse">↳ Wpisz temp. zewnętrzną do nowego pomiaru</button>
+<p class="note">Dane pogodowe: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:var(--blue)">Open-Meteo.com</a> (bez klucza API, użytek niekomercyjny). Wymaga połączenia z internetem. Aktualizacja co 10 min, gdy zakładka jest otwarta.</p>
+</section>
+</div>
+</main>
 <script>
 const KEY='eko_dom_2_entries';let storageOK=true,data=[],mode='daily',raw=null;
 try{raw=localStorage.getItem(KEY)}catch(e){storageOK=false}
@@ -174,4 +206,50 @@ el('backup').onclick=()=>download('eko-dom-kopia.json',JSON.stringify(data,null,
 el('csv').onclick=()=>{let keys=['date','meter','out','down','up','flow','day','night','notes'];let lines=[keys.join(';'),...ordered().map(x=>keys.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(';'))];download('eko-dom-pomiary.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8')};
 el('restore').onclick=()=>el('file').click();el('file').onchange=async e=>{try{if(!e.target.files[0])return;let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(x=>x.date&&Number.isFinite(Number(x.meter))))throw 0;if(confirm('Import zastąpi obecną historię. Kontynuować?')){data=a.map((x,i)=>({...x,meter:Number(x.meter),id:x.id||Date.now()+'_'+i}));persist();render()}}catch{alert('Nieprawidłowy plik kopii.')}e.target.value=''};
 el('wipe').onclick=()=>{if(confirm('Usunąć całą historię?')){data=[];persist();render()}};el('price').value=price||'';el('price').oninput=()=>{price=Number(el('price').value)||0;try{localStorage.setItem(KEY+'_price',price)}catch(e){}render()};now();render();warn();upd();
+
+/* ===== POGODA (Open-Meteo) ===== */
+(function(){
+const WKEY=KEY+'_wloc',WC={0:['☀️','Bezchmurnie'],1:['🌤️','Prawie bezchmurnie'],2:['⛅','Częściowe zachmurzenie'],3:['☁️','Pochmurno'],45:['🌫️','Mgła'],48:['🌫️','Mgła osadzająca szron'],51:['🌦️','Lekka mżawka'],53:['🌦️','Mżawka'],55:['🌧️','Gęsta mżawka'],56:['🌧️','Marznąca mżawka'],57:['🌧️','Silna marznąca mżawka'],61:['🌧️','Słaby deszcz'],63:['🌧️','Deszcz'],65:['🌧️','Silny deszcz'],66:['🌧️','Marznący deszcz'],67:['🌧️','Silny marznący deszcz'],71:['🌨️','Słaby śnieg'],73:['🌨️','Śnieg'],75:['❄️','Silny śnieg'],77:['🌨️','Ziarna śnieżne'],80:['🌦️','Przelotny deszcz'],81:['🌦️','Przelotne opady'],82:['⛈️','Silne przelotne opady'],85:['🌨️','Przelotny śnieg'],86:['❄️','Silny przelotny śnieg'],95:['⛈️','Burza'],96:['⛈️','Burza z gradem'],99:['⛈️','Silna burza z gradem']};
+const wc=c=>WC[c]||['🌡️','Brak opisu'],DIR=['północny','północno-wschodni','wschodni','południowo-wschodni','południowy','południowo-zachodni','zachodni','północno-zachodni'];
+let loc={name:'Poznań',lat:52.4069,lon:16.9299},wData=null,wLast=0,wReq=0;
+try{let q=JSON.parse(localStorage.getItem(WKEY)||'null');if(q&&Number.isFinite(q.lat)&&Number.isFinite(q.lon)&&q.name)loc=q}catch(e){}
+const t1=v=>v==null?'—':fmt(v,1);
+function wShow(){
+ let j=wData,c=j.current,hr=j.hourly,dy=j.daily,w=wc(c.weather_code),ico=!c.is_day&&c.weather_code<=1?'🌙':w[0];
+ el('wPlace').textContent=loc.name;el('wIco').textContent=ico;el('wBig').textContent=t1(c.temperature_2m)+' °C';
+ el('wDesc').textContent=w[1]+(c.precipitation>0?' • opady '+fmt(c.precipitation,1)+' mm':'');
+ el('wFeel').textContent=t1(c.apparent_temperature);el('wWind').textContent=fmt(c.wind_speed_10m,0);
+ el('wWindD').textContent='km/h • wiatr '+DIR[Math.round(((c.wind_direction_10m%360)/45))%8];
+ el('wHum').textContent=fmt(c.relative_humidity_2m,0);el('wPres').textContent=fmt(c.surface_pressure,0);
+ el('wUpd').textContent='Zaktualizowano: '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' • dane z '+c.time.slice(11,16);
+ let i0=hr.time.findIndex(t=>t>=c.time.slice(0,13)+':00');if(i0<0)i0=0;
+ el('wHours').innerHTML=hr.time.slice(i0,i0+24).map((t,k)=>{let i=i0+k,p=hr.precipitation_probability[i];return '<div class="hr"><div>'+(k?t.slice(11,16):'Teraz')+'</div><div class="e">'+wc(hr.weather_code[i])[0]+'</div><b>'+fmt(hr.temperature_2m[i],0)+'°</b><div class="rn">'+(p>0?'💧'+p+'%':'')+'</div></div>'}).join('');
+ let mn=Math.min(...dy.temperature_2m_min),mx=Math.max(...dy.temperature_2m_max),sp=(mx-mn)||1;
+ el('wDays').innerHTML=dy.time.map((d,i)=>{let a=dy.temperature_2m_min[i],b=dy.temperature_2m_max[i],nm=i?new Date(d+'T12:00').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric'}):'Dziś',p=dy.precipitation_probability_max[i],r=dy.precipitation_sum[i];
+  return '<div class="dy" title="'+esc(wc(dy.weather_code[i])[1])+'"><div><b>'+esc(nm)+'</b><div class="rn">'+(p>0||r>0?'💧'+(p??0)+'%'+(r>0?' • '+fmt(r,1)+' mm':''):'')+'</div></div><div class="e">'+wc(dy.weather_code[i])[0]+'</div><div class="lo"><b>'+fmt(a,0)+'°</b></div><div class="rb"><i style="left:'+((a-mn)/sp*100)+'%;right:'+((mx-b)/sp*100)+'%"></i></div><div class="hi"><b>'+fmt(b,0)+'°</b></div></div>'}).join('');
+ let av=dy.time.map((_,i)=>(dy.temperature_2m_max[i]+dy.temperature_2m_min[i])/2);
+ el('wAvg').textContent='Prognozowana średnia temperatura na najbliższe 7 dni: '+fmt(av.reduce((s,x)=>s+x,0)/av.length,1)+' °C (przydatne do oceny spodziewanego zużycia gazu).'}
+async function wLoad(){
+ let my=++wReq;el('wPlace').textContent=loc.name;el('wUpd').textContent='Pobieram dane…';
+ try{
+  let u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&forecast_days=7&wind_speed_unit=kmh',
+  ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000),r;
+  try{r=await fetch(u,{signal:ctl.signal})}finally{clearTimeout(to)}
+  if(!r.ok)throw new Error('HTTP '+r.status);let j=await r.json();if(!j.current||!j.hourly||!j.daily)throw new Error('format');
+  if(my!==wReq)return;wData=j;wLast=Date.now();wShow()
+ }catch(e){if(my!==wReq)return;el('wUpd').innerHTML='<span class="err">⚠ Nie udało się pobrać pogody. Sprawdź połączenie z internetem i kliknij „Odśwież”.</span>'+(wData?' Widoczne dane mogą być nieaktualne.':'');if(!wData){el('wBig').textContent='—';el('wDesc').textContent='Brak danych'}}}
+async function wSearch(){
+ let q=el('wq').value.trim(),box=el('wres');if(q.length<2)return;box.textContent='Szukam…';
+ try{let r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=pl&format=json');if(!r.ok)throw 0;let L=(await r.json()).results||[];box.innerHTML='';
+  if(!L.length){box.textContent='Brak wyników dla „'+q+'”.';return}
+  L.forEach(p=>{let b=document.createElement('button');b.type='button';b.className='chip';b.textContent=[p.name,p.admin1,p.country].filter(Boolean).join(', ');
+   b.onclick=()=>{loc={name:p.name,lat:p.latitude,lon:p.longitude};try{localStorage.setItem(WKEY,JSON.stringify(loc))}catch(e){}box.innerHTML='';el('wq').value='';wData=null;wLoad()};box.append(b)})
+ }catch(e){box.textContent='Błąd wyszukiwania. Sprawdź internet.'}}
+function tab(n){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));el('tab-main').hidden=n!=='main';el('tab-weather').hidden=n!=='weather';
+ if(n==='weather'){if(!wData||Date.now()-wLast>6e5)wLoad()}else render()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+el('wgo').onclick=wSearch;el('wq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wSearch()}});el('wref').onclick=wLoad;
+el('wuse').onclick=()=>{if(!wData){el('wUpd').textContent='Najpierw poczekaj na pobranie pogody.';return}el('out').value=(Math.round(wData.current.temperature_2m*10)/10).toFixed(1);tab('main');upd();el('status').textContent='Wpisano temperaturę zewnętrzną z Open-Meteo ('+loc.name+'). Pamiętaj o uzupełnieniu reszty pomiaru.';scrollTo({top:0,behavior:'smooth'})};
+setInterval(()=>{if(!el('tab-weather').hidden&&!document.hidden)wLoad()},6e5);
+})();
 </script></body></html>
